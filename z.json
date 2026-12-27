@@ -1472,12 +1472,7 @@
       "type": 3,
       "api": "./py9/11黄色仓库.py"
     },
-    {
-      "key": "杏吧视频",
-      "name": "杏吧视频.py",
-      "type": 3,
-      "api": "./py9/杏吧视频.py"
-    },
+   
     {
       "key": "百合TV",
       "name": "百合TV.py",
@@ -3921,35 +3916,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "proxy"
-    },
-    {
-      "key": "51吃瓜 (1).py",
-      "name": "51吃瓜备用 ",
-      "type": 3,
-      "api": "./18/51吃瓜 (1).py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1
-    },
-    {
-      "key": "黄仓库备用 .py",
-      "name": "黄仓库2 ",
-      "api": "./18/黄仓库2 .py",
-      "filterable": 1,
-      "quickSearch": 1,
-      "searchable": 1,
-      "type": 3
-    },
-    {
-      "key": "2048备用.py",
-      "name": "2048（2）",
-      "api": "./18/2048（2）.py",
-      "filterable": 1,
-      "quickSearch": 1,
-      "searchable": 1,
-      "type": 3
     }
+   
    
   ],
   "lives": [
