@@ -1,0 +1,932 @@
+{
+  "sites": [
+    {
+      "key": "51吸瓜动态版",
+      "name": "[成人]51吃瓜",
+      "type": 3,
+      "api": "./easy/51吸瓜动态版.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "51视频",
+      "name": "[成人]51视频",
+      "type": 3,
+      "api": "./easy/51视频.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "91网爆黑料 (1)",
+      "name": "[成人]91网爆黑料 (1)",
+      "type": 3,
+      "api": "./easy/91网爆黑料 (1).py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Pandalive",
+      "name": "[成人]Pandalive",
+      "type": 3,
+      "api": "./easy/Pandalive.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "YouTube",
+      "name": "[成人]YouTube",
+      "type": 3,
+      "api": "./easy/YouTube.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "apiv100191Porn蝌蚪窝",
+      "name": "[成人]apiv100191Porn蝌蚪窝",
+      "type": 3,
+      "api": "./easy/apiv100191Porn蝌蚪窝.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "jp98",
+      "name": "[成人]jp98",
+      "type": 3,
+      "api": "./easy/jp98.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "吃瓜718",
+      "name": "[成人]吃瓜718",
+      "type": 3,
+      "api": "./easy/吃瓜718.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "撸一天",
+      "name": "[成人]撸一天",
+      "type": 3,
+      "api": "./easy/撸一天.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "杏吧资源-xingbazy",
+      "name": "[成人]杏吧资源-xingbazy",
+      "type": 3,
+      "api": "./easy/杏吧资源-xingbazy.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "杏色吧",
+      "name": "[成人]杏色吧",
+      "type": 3,
+      "api": "./easy/杏色吧.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "每日大赛",
+      "name": "[成人]每日大赛",
+      "type": 3,
+      "api": "./easy/每日大赛.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "海角社区",
+      "name": "[成人]海角社区",
+      "type": 3,
+      "api": "./easy/海角社区.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "熊猫秒播",
+      "name": "[成人]熊猫秒播",
+      "type": 3,
+      "api": "./easy/熊猫秒播.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "猫咪TV",
+      "name": "[成人]猫咪TV",
+      "type": 3,
+      "api": "./easy/猫咪TV.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "电视直播1-tvlive (1)",
+      "name": "[成人]电视直播1-tvlive (1)",
+      "type": 3,
+      "api": "./easy/电视直播1-tvlive (1).py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "百年直播",
+      "name": "[成人]百年直播",
+      "type": 3,
+      "api": "./easy/百年直播.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "短剧·涩涩·黄果 (1)",
+      "name": "[成人]短剧·涩涩·黄果 (1)",
+      "type": 3,
+      "api": "./easy/短剧·涩涩·黄果 (1).py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "神秘电影",
+      "name": "[成人]神秘电影",
+      "type": 3,
+      "api": "./easy/神秘电影.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "糖心次元",
+      "name": "[成人]糖心次元",
+      "type": 3,
+      "api": "./easy/糖心次元.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "糖心网页",
+      "name": "[成人]糖心网页",
+      "type": 3,
+      "api": "./easy/糖心网页.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "聚合短剧_九合一",
+      "name": "[成人]聚合短剧_九合一",
+      "type": 3,
+      "api": "./easy/聚合短剧_九合一.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "色播聚合",
+      "name": "[成人]色播聚合",
+      "type": 3,
+      "api": "./easy/色播聚合.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "色花堂",
+      "name": "[成人]色花堂",
+      "type": 3,
+      "api": "./easy/色花堂.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "鉴黄师_v5",
+      "name": "[成人]鉴黄师_v5",
+      "type": 3,
+      "api": "./easy/鉴黄师_v5.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "香蕉视频",
+      "name": "[成人]香蕉视频",
+      "type": 3,
+      "api": "./easy/香蕉视频.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "鲍鱼盒子",
+      "name": "[成人]鲍鱼盒子",
+      "type": 3,
+      "api": "./easy/鲍鱼盒子.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "麻豆社",
+      "name": "[成人]麻豆社",
+      "type": 3,
+      "api": "./easy/麻豆社.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "黑料不打烊",
+      "name": "[成人]黑料不打烊",
+      "type": 3,
+      "api": "./easy/黑料不打烊.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "[瑟]618",
+      "name": "[成人]618",
+      "type": 3,
+      "api": "./easy/[瑟]618.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "[瑟]YouTube",
+      "name": "[成人]YouTube",
+      "type": 3,
+      "api": "./easy/[瑟]YouTube.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "[瑟]神秘电影",
+      "name": "[成人]神秘电影",
+      "type": 3,
+      "api": "./easy/[瑟]神秘电影.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "[瑟]黄豆短剧",
+      "name": "[成人]黄豆短剧",
+      "type": 3,
+      "api": "./easy/[瑟]黄豆短剧.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "久久爽爽",
+      "name": "[成人]久久爽爽",
+      "type": 3,
+      "api": "./easy/久久爽爽.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "黄瓜短剧",
+      "name": "[成人]黄瓜短剧",
+      "type": 3,
+      "api": "./easy/黄瓜短剧.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "黄油AV",
+      "name": "[成人]黄油AV",
+      "type": 3,
+      "api": "./easy/黄油AV.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "皇后TV",
+      "name": "[成人]皇后TV",
+      "type": 3,
+      "api": "./easy/皇后TV.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "51原创短剧",
+      "name": "[成人]51原创短剧",
+      "type": 3,
+      "api": "./easy/51原创短剧.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "XNXX",
+      "name": "[成人]XNXX",
+      "type": 3,
+      "api": "./easy/XNXX.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "TNAFlix",
+      "name": "[成人]TNAFlix",
+      "type": 3,
+      "api": "./easy/TNAFlix.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PornTrex",
+      "name": "[成人]PornTrex",
+      "type": 3,
+      "api": "./easy/PornTrex.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "色剧场",
+      "name": "[成人]色剧场",
+      "type": 3,
+      "api": "./easy/色剧场.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "好色猫",
+      "name": "[成人]好色猫",
+      "type": 3,
+      "api": "./easy/好色猫.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "啪啪啦",
+      "name": "[成人]啪啪啦",
+      "type": 3,
+      "api": "./easy/papala.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Eporner",
+      "name": "[成人]Eporner",
+      "type": 3,
+      "api": "./easy/Eporner.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "女优库",
+      "name": "[成人]女优库",
+      "type": 3,
+      "api": "./easy/nvku2.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "HClips",
+      "name": "[成人]HClips",
+      "type": 3,
+      "api": "./easy/hclips.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "RedTube",
+      "name": "[成人]RedTube",
+      "type": 3,
+      "api": "./easy/redtube.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-xHamster",
+      "name": "[成人]xHamster-G",
+      "type": 3,
+      "api": "./easy/xhamster.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Pornhub",
+      "name": "[成人]Pornhub-G",
+      "type": 3,
+      "api": "./easy/pornhub.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Eporner",
+      "name": "[成人]Eporner-G",
+      "type": 3,
+      "api": "./easy/eporner.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Porntrex",
+      "name": "[成人]PornTrex-G",
+      "type": 3,
+      "api": "./easy/porntrex.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-RedTube",
+      "name": "[成人]RedTube-G",
+      "type": 3,
+      "api": "./easy/redtube.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-SexVid",
+      "name": "[成人]SexVid-G",
+      "type": 3,
+      "api": "./easy/sexvid.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-SunPorno",
+      "name": "[成人]SunPorno-G",
+      "type": 3,
+      "api": "./easy/sunporno.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-女优库",
+      "name": "[成人]女优库-G",
+      "type": 3,
+      "api": "./easy/女优库.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-PornOne",
+      "name": "[成人]PornOne-G",
+      "type": 3,
+      "api": "./easy/pornone.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Xozilla",
+      "name": "[成人]Xozilla-G",
+      "type": 3,
+      "api": "./easy/xozilla.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-XBabe",
+      "name": "[成人]XBabe-G",
+      "type": 3,
+      "api": "./easy/xbabe.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-YouWu",
+      "name": "[成人]YouWu-G",
+      "type": 3,
+      "api": "./easy/youwu.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-MeiRiDaSai",
+      "name": "[成人]每日大赛-G",
+      "type": 3,
+      "api": "./easy/meiridasai.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-WikiPics",
+      "name": "[成人]维基图集-G",
+      "type": 3,
+      "api": "./easy/wikicommons.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-WangPu",
+      "name": "[成人]网曝盘-G",
+      "type": 3,
+      "api": "./easy/wangpudpan.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Coverr",
+      "name": "[成人]Coverr人像-G",
+      "type": 3,
+      "api": "./easy/coverr_renxiang.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Videezy",
+      "name": "[成人]Videezy人像-G",
+      "type": 3,
+      "api": "./easy/videezy_renxiang.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-DMZipai",
+      "name": "[成人]Dailymotion自拍-G",
+      "type": 3,
+      "api": "./easy/dailymotion_zipai.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-WikiFashion",
+      "name": "[成人]维基时尚视频-G",
+      "type": 3,
+      "api": "./easy/wikimedia_shishang.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-ArchiveFashion",
+      "name": "[成人]Archive时尚-G",
+      "type": 3,
+      "api": "./easy/archive_shishang.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "JapanAV",
+      "name": "[成人]日本无码",
+      "type": 3,
+      "api": "./easy/japan_av.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PeekVids",
+      "name": "[成人]PeekVids",
+      "type": 3,
+      "api": "./easy/peekvids.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "XNXX2",
+      "name": "[成人]XNXX新源",
+      "type": 3,
+      "api": "./easy/xnxx2.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Porny91",
+      "name": "[成人]91PORNY",
+      "type": 3,
+      "api": "./easy/porny91.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Beeg",
+      "name": "[成人]Beeg",
+      "type": 3,
+      "api": "./easy/beeg.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "AnyPorn",
+      "name": "[成人]AnyPorn",
+      "type": 3,
+      "api": "./easy/anyporn.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "YouPorn",
+      "name": "[成人]YouPorn",
+      "type": 3,
+      "api": "./easy/youporn.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "ThisVid",
+      "name": "[成人]ThisVid",
+      "type": 3,
+      "api": "./easy/thisvid.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Tube8",
+      "name": "[成人]Tube8",
+      "type": 3,
+      "api": "./easy/tube8.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Erome",
+      "name": "[成人]Erome",
+      "type": 3,
+      "api": "./easy/erome.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "DrTuber",
+      "name": "[成人]DrTuber",
+      "type": 3,
+      "api": "./easy/drtuber.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Empflix",
+      "name": "[成人]Empflix",
+      "type": 3,
+      "api": "./easy/empflix.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Veporns",
+      "name": "[成人]Veporns",
+      "type": 3,
+      "api": "./easy/veporns.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Thumbzilla",
+      "name": "[成人]Thumbzilla",
+      "type": 3,
+      "api": "./easy/thumbzilla.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Porn300",
+      "name": "[成人]Porn300",
+      "type": 3,
+      "api": "./easy/porn300.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-123AV",
+      "name": "[成人]123AV-G",
+      "type": 3,
+      "api": "./easy/av123.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-18AV",
+      "name": "[成人]18AV-G",
+      "type": 3,
+      "api": "./easy/av18.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Eporner2",
+      "name": "[成人]Eporner2-G",
+      "type": 3,
+      "api": "./easy/eporner2.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-MissAV2",
+      "name": "[成人]MissAV2-G",
+      "type": 3,
+      "api": "./easy/missav2.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "TXXX",
+      "name": "[成人]TXXX",
+      "type": 3,
+      "api": "./easy/txxx.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Upornia",
+      "name": "[成人]Upornia",
+      "type": 3,
+      "api": "./easy/upornia.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "XFreeHD",
+      "name": "[成人]XFreeHD",
+      "type": 3,
+      "api": "./easy/xfreehd.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "YouJizz",
+      "name": "[成人]YouJizz",
+      "type": 3,
+      "api": "./easy/youjizz.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PornDig",
+      "name": "[成人]PornDig",
+      "type": 3,
+      "api": "./easy/porndig.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "HDZog",
+      "name": "[成人]HDZog",
+      "type": 3,
+      "api": "./easy/hdzog.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PornGO",
+      "name": "[成人]PornGO",
+      "type": 3,
+      "api": "./easy/porngo.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PornDoe",
+      "name": "[成人]PornDoe",
+      "type": 3,
+      "api": "./easy/porndoe.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PornHat",
+      "name": "[成人]PornHat",
+      "type": 3,
+      "api": "./easy/pornhat.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "HQporn",
+      "name": "[成人]HQporn",
+      "type": 3,
+      "api": "./easy/hqporn.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-XXXOOAV",
+      "name": "[成人]XXXOOAV-G",
+      "type": 3,
+      "api": "./easy/xxxooav.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-SupJav",
+      "name": "[成人]SupJav-G",
+      "type": 3,
+      "api": "./easy/supjav.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-iKun",
+      "name": "[测试]iKun-G",
+      "type": 3,
+      "api": "./easy/ikun.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-HQporner",
+      "name": "[测试]HQporner-G",
+      "type": 3,
+      "api": "./easy/hqporner.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-JavDB",
+      "name": "[测试]JavDB-G",
+      "type": 3,
+      "api": "./easy/javdb.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Sehuatang",
+      "name": "[测试]色花堂-G",
+      "type": 3,
+      "api": "./easy/sehuatang.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    }
+  ],
+  "spider": "./easy/easy12.25-1.png;md5;6292597d4be16b66ff61ecb387b64713"
+}
