@@ -522,6 +522,33 @@
         "h265": true
       }
     },
+  {
+      "key": "51吸瓜动态版",
+      "name": "[成人]51吃瓜",
+      "type": 3,
+      "api": "./easy/51吸瓜动态版.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "51视频",
+      "name": "[成人]51视频",
+      "type": 3,
+      "api": "./easy/51视频.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "91网爆黑料 (1)",
+      "name": "[成人]91网爆黑料 (1)",
+      "type": 3,
+      "api": "./easy/91网爆黑料 (1).py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
     {
       "key": "51爆料.py",
       "name": "💥51爆料💥",
@@ -578,6 +605,24 @@
    "quickSearch": 1,
    "filterable": 1
   },
+  {
+      "key": "jp98",
+      "name": "[成人]jp98",
+      "type": 3,
+      "api": "./easy/jp98.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "吃瓜718",
+      "name": "[成人]吃瓜718",
+      "type": 3,
+      "api": "./easy/吃瓜718.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
  {
    "key": "heiliao_huangguawang",
    "name": "黄瓜网",
