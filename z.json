@@ -12,15 +12,6 @@
       "playerType": 2
     },
  {
-      "key": "Pandalive",
-      "name": "[成人]Pandalive",
-      "type": 3,
-      "api": "./easy/Pandalive.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
- {
             "key": "韩国Pandalive直播18",
             "name": "🦋韩国Pandalive直播",
 
@@ -32,7 +23,6 @@
             "ext": "",
             "category": "福利"
         },
-
 
  {
             "key": "半糖直播18",
@@ -46,7 +36,42 @@
             "ext": "",
             "category": "福利"
         },
-       
+      {
+   "key": "leospring_zhibo",
+   "name": "Leospring直播",
+   "type": 3,
+   "api": "./py/leospring_zhibo.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+   {
+      "key": "stripchat",
+      "name": "🐬stripchat直播.py",
+      "type": 3,
+      "api": "./py/stripchat.py"
+    }, 
+  {
+      "key": "Pandalive",
+      "name": "熊猫Pandalive",
+      "type": 3,
+      "api": "./easy/Pandalive.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+ {
+      "key": "Pandalive",
+      "name": "🐬韩国Pandalive成人直播",
+      "type": 3,
+      "api": "./py9/Pandalive直播.py"
+    },
+  {
+      "key": "shjb",
+      "name": "色直播聚合.py",
+      "type": 3,
+      "api": "./py9/色播聚合.py"
+    },  
 
  {
       "key": "911爆料.py",
@@ -134,6 +159,15 @@
       "name": "[成人]花千骨AV🔞",
       "type": 3,
       "api": "./ht/[成人]花千骨AV🔞.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+ {
+      "key": "[吃瓜]51黑料网🔞",
+      "name": "[吃瓜]51黑料网🔞",
+      "type": 3,
+      "api": "./ht/[吃瓜]51黑料网🔞.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1472,7 +1506,12 @@
       "type": 3,
       "api": "./py9/11黄色仓库.py"
     },
-   
+    {
+      "key": "杏吧视频",
+      "name": "杏吧视频.py",
+      "type": 3,
+      "api": "./py9/杏吧视频.py"
+    },
     {
       "key": "百合TV",
       "name": "百合TV.py",
@@ -2091,43 +2130,8 @@
       "api": "https://json.xingba222.com/api.php/provide/vod/",
       "changeable": 1
     },
- {
-   "key": "leospring_zhibo",
-   "name": "Leospring直播",
-   "type": 3,
-   "api": "./py/leospring_zhibo.py",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-   {
-      "key": "stripchat",
-      "name": "🐬stripchat直播.py",
-      "type": 3,
-      "api": "./py/stripchat.py"
-    }, 
- 
- {
-      "key": "Pandalive",
-      "name": "🐬韩国Pandalive成人直播",
-      "type": 3,
-      "api": "./py9/Pandalive直播.py"
-    },
-  {
-      "key": "shjb",
-      "name": "色直播聚合.py",
-      "type": 3,
-      "api": "./py9/色播聚合.py"
-    },
-{
-   "key": "sanniangaokaowunianmoni",
-   "name": "三年高考五年模拟",
-   "type": 3,
-   "api": "./py/sanniangaokaowunianmoni.py",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
+
+
   {
       "key": "2048基地.py",
       "name": "💥2048基地💥",
@@ -2316,34 +2320,7 @@
       "api": "./py/高端视频.py"
     },
 
-    {
-      "key": "51吃瓜 (1).py",
-      "name": "51吃瓜备用 ",
-      "type": 3,
-      "api": "./18/51吃瓜 (1).py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "changeable": 1
-    },
-    {
-      "key": "黄仓库备用 .py",
-      "name": "黄仓库2 ",
-      "api": "./18/黄仓库2 .py",
-      "filterable": 1,
-      "quickSearch": 1,
-      "searchable": 1,
-      "type": 3
-    },
-    {
-      "key": "2048备用.py",
-      "name": "2048（2）",
-      "api": "./18/2048（2）.py",
-      "filterable": 1,
-      "quickSearch": 1,
-      "searchable": 1,
-      "type": 3
-    },
+   
  {
       "key": "yzzyCMS",
       "name": "👭优质资源👭",
@@ -3916,8 +3893,35 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "proxy"
+    },
+    {
+      "key": "51吃瓜 (1).py",
+      "name": "51吃瓜备用 ",
+      "type": 3,
+      "api": "./18/51吃瓜 (1).py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 1
+    },
+    {
+      "key": "黄仓库备用 .py",
+      "name": "黄仓库2 ",
+      "api": "./18/黄仓库2 .py",
+      "filterable": 1,
+      "quickSearch": 1,
+      "searchable": 1,
+      "type": 3
+    },
+    {
+      "key": "2048备用.py",
+      "name": "2048（2）",
+      "api": "./18/2048（2）.py",
+      "filterable": 1,
+      "quickSearch": 1,
+      "searchable": 1,
+      "type": 3
     }
-   
    
   ],
   "lives": [
