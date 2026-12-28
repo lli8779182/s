@@ -47,7 +47,7 @@ class Spider(BaseSpider):
 
     def get_working_host(self):
         dynamic_urls = [
-            'https://d2hb0df7ns3i14.cloudfront.net/',
+            'https://www.51baoliao01.com/',
  'https://breathe.ptkpaacnk.cc/',
  'https://behind.ptkpaacnk.cc/',
             'https://all.ptkpaacnk.cc/'
