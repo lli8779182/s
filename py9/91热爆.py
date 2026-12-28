@@ -9,7 +9,7 @@ except Exception:
         pass
 
 class Spider(BaseSpider):
-    site = "https://rb.jnyk08.icu"
+    site = "https://91rb.com"
     api = "https://api.vuecloudrb.com"
     headers = {"User-Agent": "Mozilla/5.0", "Referer": site + "/", "Origin": site}
 
