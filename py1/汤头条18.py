@@ -1,5 +1,4 @@
 # 汤头条 FongMi 爬虫 v1.1.3（Rio，2026-12-16）
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
 import gzip
 import html
 import json
@@ -17,9 +16,9 @@ BRAND = "蝴蝶影视"
 TG = "🦋 TG群: @tvshare23"
 DIRECTOR = "🦋 蝴蝶影视"
 PLAY_FROM = "蝴蝶专线"
-UA = ("Mozi"+"lla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
-SITE = ('ht'+'tps://www.ttt5.fit')
-MIRROR_HOSTS = [('https://'+'www.ttt5.fit'), ("https:/"+"/cyb.ttt5.fit"), ('h'+'ttps://spz.ttt5.fit')]
+UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+SITE = "https://www.ttt5.fit"
+MIRROR_HOSTS = ["https://www.ttt5.fit", "https://cyb.ttt5.fit", "https://spz.ttt5.fit"]
 RECT = 1.78
 TIMEOUT_MS = 8000
 
@@ -41,11 +40,10 @@ CLASSES = [
 SORTS = [
     "new",
     "hot",
-    ("h"+"ot_month"),
+    "hot_month",
     "hot_week",
     "hot_day"
 ]
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
 
 CARD_RE = re.compile(
     r'<a class="video-pic loading" data-original="([^"]+)" href="/(\d+)\.html" title="([^"]+)"[^>]*>'
@@ -100,7 +98,7 @@ def extract_vid(vod_id):
 
 def pack_vod_id(vid, poster):
     if poster:
-        return ("vo"+"d/%s@@%s") % (vid, urllib.parse.quote(poster, safe=""))
+        return "vod/%s@@%s" % (vid, urllib.parse.quote(poster, safe=""))
     return "vod/%s" % vid
 
 
@@ -161,8 +159,7 @@ class Spider(BaseSpider):
 
     def _get_host(self):
         if isinstance(self.options, dict):
-            h = self.options.get("host") or self.options.get("siteUrl") or self.options.get("web_url") or self.options.get(('reque'+'st_url')) or ""
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
+            h = self.options.get("host") or self.options.get("siteUrl") or self.options.get("web_url") or self.options.get("request_url") or ""
             if h:
                 return h.rstrip("/")
         return self.hosts[self._host_idx]
@@ -177,12 +174,12 @@ class Spider(BaseSpider):
         if url.startswith("//"):
             url = "https:" + url
         headers = {
-            ('User'+'-Agent'): UA,
+            "User-Agent": UA,
             "Referer": referer if referer else (self.siteUrl + "/"),
-            "Accept": ("text/h"+"tml,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"),
-            ("A"+"ccept-Language"): ("zh-C"+"N,zh;q=0.9,en;q=0.8"),
-            ("Acc"+"ept-Encoding"): ('gzip'+', deflate'),
-            ('Connecti'+'on'): ("keep-ali"+"ve")
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+            "Accept-Encoding": "gzip, deflate",
+            "Connection": "keep-alive"
         }
         last_err = ""
         for attempt in range(2):
@@ -218,9 +215,9 @@ class Spider(BaseSpider):
             if isinstance(raw, str):
                 raw = raw.encode("utf-8")
             headers_out = response.get("headers") or {}
-            enc = headers_out.get(("Co"+"ntent-Encoding"), "")
+            enc = headers_out.get("Content-Encoding", "")
             if not enc:
-                enc = headers_out.get(('content'+'-encoding'), "")
+                enc = headers_out.get("content-encoding", "")
             if isinstance(enc, list):
                 if enc:
                     enc = enc[0]
@@ -240,7 +237,7 @@ class Spider(BaseSpider):
             if code in (451, 403, 429) and attempt == 0:
                 last_err = "HTTP %s" % code
                 try:
-                    self.net.sleep(3_000 if code == 429 else 1000)
+                    self.net.sleep(3000 if code == 429 else 1000)
                 except Exception:
                     pass
                 if len(self.hosts) > 1:
@@ -279,8 +276,8 @@ class Spider(BaseSpider):
                 "vod_id": pack_vod_id(vid, poster),
                 "vod_name": title,
                 "vod_pic": poster,
-                ('vod_ac'+'tor'): TG,
-                ("vod_rema"+"rks"): format_remarks(BRAND, date),
+                "vod_actor": TG,
+                "vod_remarks": format_remarks(BRAND, date),
                 "style": {
                     "type": "rect",
                     "ratio": RECT
@@ -291,7 +288,6 @@ class Spider(BaseSpider):
     def _pagecount(self, text, tid, pg, has_cards):
         if not has_cards:
             return 1
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
         pages = []
         for m in PAGE_RE.finditer(text or ""):
             if not tid or m.group(1) == tid:
@@ -307,7 +303,7 @@ class Spider(BaseSpider):
             "class": [
                 {
                     "type_id": tid,
-                    ("t"+"ype_name"): name
+                    "type_name": name
                 }
                 for tid, name in CLASSES
             ]
@@ -330,7 +326,7 @@ class Spider(BaseSpider):
                             },
                             {
                                 "n": "月热",
-                                "v": ('h'+'ot_month')
+                                "v": "hot_month"
                             },
                             {
                                 "n": "周热",
@@ -348,7 +344,7 @@ class Spider(BaseSpider):
 
     def homeVideoContent(self):
         host = self._get_host()
-        res = self._fetch(host + ("/"+"label/new/page/1.html"))
+        res = self._fetch(host + "/label/new/page/1.html")
         items = self._parse_cards(res.get("text", ""), host) if res.get("code") == 200 else []
         return {"list": items}
 
@@ -362,7 +358,7 @@ class Spider(BaseSpider):
         tid = urllib.parse.unquote(str(tid)).strip()
         host = self._get_host()
         if tid.isdigit():
-            url = ("%s"+"/vodtype/%s-%s.html") % (host, tid, page)
+            url = "%s/vodtype/%s-%s.html" % (host, tid, page)
         else:
             sort = "new"
             if isinstance(extend, dict):
@@ -370,9 +366,9 @@ class Spider(BaseSpider):
             if sort not in SORTS:
                 sort = "new"
             if page <= 1:
-                url = ('%s/la'+'bel/%s.html') % (host, sort)
+                url = "%s/label/%s.html" % (host, sort)
             else:
-                url = ('%s/l'+'abel/%s/page/%s.html') % (host, sort, page)
+                url = "%s/label/%s/page/%s.html" % (host, sort, page)
         res = self._fetch(url)
         text = res.get("text", "") if res.get("code") == 200 else ""
         items = self._parse_cards(text, host)
@@ -380,7 +376,7 @@ class Spider(BaseSpider):
         return {
             "list": items,
             "page": page,
-            ("pageco"+"unt"): pagecount,
+            "pagecount": pagecount,
             "limit": 20,
             "total": 0
         }
@@ -397,12 +393,12 @@ class Spider(BaseSpider):
             return {
                 "list": [],
                 "page": page,
-                ("p"+"agecount"): 1,
+                "pagecount": 1,
                 "limit": 20,
                 "total": 0
             }
         host = self._get_host()
-        url = ("%s/s"+"/%s/page/%s.html") % (host, urllib.parse.quote(key, safe=""), page)
+        url = "%s/s/%s/page/%s.html" % (host, urllib.parse.quote(key, safe=""), page)
         res = self._fetch(url)
         text = res.get("text", "") if res.get("code") == 200 else ""
         items = self._parse_cards(text, host)
@@ -410,7 +406,7 @@ class Spider(BaseSpider):
         return {
             "list": items,
             "page": page,
-            ("pag"+"ecount"): pagecount,
+            "pagecount": pagecount,
             "limit": 20,
             "total": 0
         }
@@ -419,12 +415,11 @@ class Spider(BaseSpider):
         vid, poster = extract_vid(video_id)
         if not vid:
             return {
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
                 "list": [],
                 "msg": "找不到该影片"
             }
         host = self._get_host()
-        url = ('%s/%'+'s.html') % (host, vid)
+        url = "%s/%s.html" % (host, vid)
         res = self._fetch(url)
         code = res.get("code", 0)
         text = res.get("text", "") if code == 200 else ""
@@ -463,7 +458,7 @@ class Spider(BaseSpider):
             episodes = []
         for rvid, rtitle, rpic in related:
             label = clean_ep_name(rtitle) or ("推荐" + rvid)
-            episodes.append(('%s$%s/%s'+'.html@@@%s') % (label, host, rvid, rtitle))
+            episodes.append("%s$%s/%s.html@@@%s" % (label, host, rvid, rtitle))
         if not m3u8 and not related:
             return {
                 "list": [],
@@ -490,14 +485,14 @@ class Spider(BaseSpider):
             "vod_name": title,
             "vod_pic": poster,
             "vod_bg": poster,
-            ("vod_back"+"ground"): poster,
-            ("vo"+"d_banner"): poster,
-            ('vod_act'+'or'): TG,
-            ("vod_d"+"irector"): DIRECTOR,
-            ('vod_re'+'marks'): format_remarks(BRAND, cat),
-            ("vod_cont"+"ent"): "\n".join(content_lines),
-            ("v"+"od_play_from"): PLAY_FROM,
-            ('v'+'od_play_url'): "#".join(episodes)
+            "vod_background": poster,
+            "vod_banner": poster,
+            "vod_actor": TG,
+            "vod_director": DIRECTOR,
+            "vod_remarks": format_remarks(BRAND, cat),
+            "vod_content": "\n".join(content_lines),
+            "vod_play_from": PLAY_FROM,
+            "vod_play_url": "#".join(episodes)
         }
         return {"list": [vod]}
 
@@ -535,7 +530,6 @@ class Spider(BaseSpider):
         raw = urllib.parse.unquote(raw)
         if "@@@" in raw:
             detail_url = raw.split("@@@", 1)[0].strip()
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
             host = self._get_host()
             res = self._fetch(detail_url, referer=host + "/")
             code = res.get("code", 0)
@@ -554,7 +548,7 @@ class Spider(BaseSpider):
                 }
         if raw.startswith("http") and (".m3u8" in raw.lower() or self.isVideoFormat(raw)):
             headers = {
-                ("U"+"ser-Agent"): UA,
+                "User-Agent": UA,
                 "Referer": self._get_host() + "/"
             }
             return {
@@ -577,10 +571,7 @@ class Spider(BaseSpider):
     def proxy(self, params):
         return [
             404,
-            ("te"+"xt/plain; charset=utf-8"),
-            ('Proxy'+' not configured'),
+            "text/plain; charset=utf-8",
+            "Proxy not configured",
             {}
         ]
-
-# --- System Signature ---
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
