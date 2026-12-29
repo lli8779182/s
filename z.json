@@ -41,8 +41,8 @@
    "name": "Leospring直播",
    "type": 3,
    "api": "./py/leospring_zhibo.py",
-   "searchable": 1,
-   "quickSearch": 1,
+   "searchable": 0,
+   "quickSearch": 0,
    "filterable": 1
   },
    {
@@ -254,15 +254,7 @@
       "quickSearch": 1,
       "filterable": 1
     },
-    {
-      "key": "[成人]巨婴云播🔞",
-      "name": "[成人]巨婴云播🔞",
-      "type": 3,
-      "api": "./ht/[成人]巨婴云播🔞.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
+    
  {
       "key": "[成人]碧娜夫人🔞",
       "name": "[成人]碧娜夫人🔞",
