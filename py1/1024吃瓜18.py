@@ -1,9 +1,10 @@
-# 1024吃瓜 FongMi 爬虫 v1.1.0（Rocky，2026-12-04）
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
+# 1024吃瓜 FongMi 爬虫 v1.1.2（Rocky，2026-12-27）
 import gzip
+import hashlib
 import json
 import random
 import re
+import time
 import zlib
 from urllib.parse import quote, unquote
 
@@ -13,10 +14,10 @@ except Exception:
     class BaseSpider(object):
         pass
 
-DEFAULT_HOST = ("http"+"s://1024cg.com")
-DEFAULT_PIC_CDN = ('ht'+'tps://pic.gyezbp.cn')
-DEFAULT_IMG_WORKER = ('https://'+'1024chigua.yishengheqiu7679.workers.dev')
-UA = ("Mozilla"+"/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36")
+DEFAULT_HOST = "https://1024cg.com"
+DEFAULT_PIC_CDN = "https://pic.ljsjlr.cn"
+DEFAULT_IMG_WORKER = "https://1024chigua.yishengheqiu7679.workers.dev"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 BRAND_ACTOR = "🦋 TG群: @tvshare23"
 BRAND_DIRECTOR = "🦋 蝴蝶影视"
 BRAND_NAME = "1024吃瓜"
@@ -24,10 +25,13 @@ LINE_NAME = "蝴蝶专线"
 PAGE_SIZE = 20
 PIC_RATIO = 2.03
 TIMEOUT_MS = 8000
+CALL_TIMEOUT_MS = 20000
+COOKIE_CACHE_KEY = "tbv_cookie_v2"
+COOKIE_TTL_SECONDS = 3600
 
 CATEGORIES = [
-    (('f'+'eed_stream'), "🔥 沉浸连刷"),
-    (("r"+"oot_home"), "全部最新"),
+    ("feed_stream", "🔥 沉浸连刷"),
+    ("root_home", "全部最新"),
     ("cgkx", "吃瓜日报"),
     ("mrds", "每日大赛"),
     ("aidj", "AI短剧"),
@@ -54,32 +58,15 @@ FEED_POOL = [
     "xsxy",
     "mrdg",
     "whmx",
-    ("ro"+"ot_home"),
+    "root_home",
 ]
 
-AD_KEYWORDS = [
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
-    "重金求稿",
-    "变现",
-    "高价收购",
-    "商务合作",
-    "吃瓜导航",
-    "我要投稿",
-    "关于我们",
-    "求瓜",
-]
-BLOCK_SKIP = (
-    ('xqbj-'+'recommand'),
-    ('swip'+'er-slide'),
-    ("post-c"+"ard-ads"),
-    "ad-card",
-)
 PIC_ATTRS = (
-    ("d"+"ata-original"),
+    "data-original",
     "data-src",
     "data-bg",
-    ("data"+"-banner"),
-    ("dat"+"a-thumb"),
+    "data-banner",
+    "data-thumb",
 )
 MEDIA_SUFFIXES = (
     ".m3u8",
@@ -118,6 +105,9 @@ POST_CONTENT_RE = re.compile(r'<div[^>]+class=["\'][^"\']*post-content[^"\']*["\
 SUBLINK_RE = re.compile(r'<a[^>]+href=["\'](?:https?://[^/]+)?/archives/(\d+)/?["\'][^>]*>([\s\S]*?)</a>', re.I)
 SUBLINK_SIMPLE_RE = re.compile(r'<a[^>]+href=["\'](?:https?://[^/]+)?/archives/(\d+)/?["\'][^>]*>', re.I)
 CATEGORY_LINK_RE = re.compile(r"/category/([a-z0-9]+)/", re.I)
+CHALLENGE_RE = re.compile(r'var c="([^"]+)",s="([^"]+)"')
+CHALLENGE_COOKIE_RE = re.compile(r'document\.cookie="([A-Za-z0-9_-]+)=')
+CHALLENGE_DIFF_RE = re.compile(r'slice\(0,(\d+)\)==="([0-9a-fA-F]+)"')
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
 
@@ -155,6 +145,9 @@ class Spider(BaseSpider):
         super().__init__()
         self.host = DEFAULT_HOST
         self.img_worker = DEFAULT_IMG_WORKER
+        self.cookie = ""
+        self.cookie_expires = 0
+        self.pic_cdn = ""
 
     def init(self, extend=""):
         host = ""
@@ -169,12 +162,12 @@ class Spider(BaseSpider):
                     data = json.loads(text)
                     if isinstance(data, dict):
                         host = str(data.get("host") or "")
-                        worker = str(data.get(('imgW'+'orker')) or "")
+                        worker = str(data.get("imgWorker") or "")
                 except Exception:
                     pass
         elif isinstance(ext, dict):
             host = str(ext.get("host") or "")
-            worker = str(ext.get(('imgWorke'+'r')) or "")
+            worker = str(ext.get("imgWorker") or "")
         if host.startswith("http"):
             self.host = host.rstrip("/")
         if worker.startswith("http"):
@@ -186,28 +179,73 @@ class Spider(BaseSpider):
     def manualVideoCheck(self):
         return False
 
+    def _read_cookie(self):
+        if self.cookie and time.time() < self.cookie_expires:
+            return self.cookie
+        self.cookie = ""
+        self.cookie_expires = 0
+        try:
+            cached = self.local.get(COOKIE_CACHE_KEY, None)
+        except Exception:
+            cached = None
+        if isinstance(cached, dict):
+            value = str(cached.get("cookie") or "")
+            expires = cached.get("expires") or 0
+            if "=" in value and isinstance(expires, (int, float)) and time.time() < expires:
+                self.cookie = value
+                self.cookie_expires = expires
+                return value
+            self._clear_cookie()
+        return ""
+
+    def _save_cookie(self, value):
+        self.cookie = value
+        self.cookie_expires = time.time() + COOKIE_TTL_SECONDS
+        try:
+            self.local.set(COOKIE_CACHE_KEY, {
+                "cookie": value,
+                "expires": self.cookie_expires,
+            })
+        except Exception:
+            pass
+
+    def _clear_cookie(self):
+        self.cookie = ""
+        self.cookie_expires = 0
+        try:
+            self.local.delete(COOKIE_CACHE_KEY)
+        except Exception:
+            pass
+
+    def _is_challenge(self, text):
+        body = text or ""
+        return len(body) < 8192 and "var c=" in body and "sha256" in body
+
     def _headers(self):
-        return {
-            ("User-Age"+"nt"): UA,
+        headers = {
+            "User-Agent": UA,
             "Referer": self.host + "/",
-            "Accept": ("te"+"xt/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"),
-            ('Accept-'+'Language'): ("zh-CN"+",zh;q=0.9,en;q=0.8"),
-            ('Accept'+'-Encoding'): ("gzip, de"+"flate"),
-            ("C"+"onnection"): ('k'+'eep-alive'),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+            "Accept-Encoding": "gzip, deflate",
+            "Connection": "keep-alive",
         }
+        cookie = self._read_cookie()
+        if cookie:
+            headers["Cookie"] = cookie
+        return headers
 
     def _decompress(self, raw, headers):
         enc = ""
         if isinstance(headers, dict):
             for key in headers:
-                if str(key).lower() == ("c"+"ontent-encoding"):
+                if str(key).lower() == "content-encoding":
                     enc = str(headers[key] or "")
                     break
         if raw.startswith(b"\x1f\x8b") or enc == "gzip":
             try:
                 return gzip.decompress(raw)
             except Exception:
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
                 return raw
         if enc == "deflate":
             try:
@@ -224,7 +262,7 @@ class Spider(BaseSpider):
             resp = self.net.req(url, {
                 "headers": self._headers(),
                 "timeout": TIMEOUT_MS,
-                ("ca"+"llTimeout"): 0x4e20,
+                "callTimeout": CALL_TIMEOUT_MS,
                 "buffer": 3,
             })
         except Exception as exc:
@@ -242,26 +280,76 @@ class Spider(BaseSpider):
             text = raw.decode("latin1", errors="ignore")
         return text, code, ""
 
+    def _solve_challenge(self, text):
+        m = CHALLENGE_RE.search(text or "")
+        if not m:
+            return ""
+        challenge = m.group(1)
+        session_id = m.group(2)
+        cookie_name = "tbv"
+        m_name = CHALLENGE_COOKIE_RE.search(text)
+        if m_name:
+            cookie_name = m_name.group(1)
+        prefix = "000"
+        m_diff = CHALLENGE_DIFF_RE.search(text)
+        if m_diff:
+            prefix = m_diff.group(2).lower()
+        nonce = 0
+        while nonce < 500000:
+            digest = hashlib.sha256((challenge + ":" + str(nonce)).encode("utf-8")).hexdigest()
+            if digest.startswith(prefix):
+                return cookie_name + "=" + session_id + "." + str(nonce)
+            nonce += 1
+        return ""
+
     def _fetch_result(self, url):
         target = url
         if target.startswith("//"):
             target = "https:" + target
         elif target.startswith("/"):
             target = self.host + target
-        text, code, err = self._req_once(target)
-        if err and target.startswith("https://"):
-            text, code, err = self._req_once("http://" + target[8:])
-        if err:
+        text = ""
+        code = 0
+        err = ""
+        blind_retried = False
+        for attempt in range(5):
+            had_cookie = bool(self._read_cookie())
             text, code, err = self._req_once(target)
-        return text, code, err
+            if not err and self._is_challenge(text):
+                self._clear_cookie()
+                solved = self._solve_challenge(text)
+                if not solved:
+                    return "", code, "站点验证求解失败"
+                self._save_cookie(solved)
+                continue
+            if not err and 200 <= code < 400 and text:
+                return text, code, ""
+            if not err and code == 404:
+                return text, code, ""
+            if not blind_retried and (code == 403 or "403" in err or (err and had_cookie)):
+                blind_retried = True
+                self._clear_cookie()
+                continue
+            if err and attempt < 2:
+                continue
+            break
+        if err:
+            return "", code, err
+        return text, code, "站点请求失败（HTTP " + str(code) + "）"
 
     def _fetch(self, url):
         text, code, err = self._fetch_result(url)
         if err:
+            raise RuntimeError(err)
+        if code == 404:
             return ""
-        if 200 <= code < 400 and text:
-            return text
-        return ""
+        return text
+
+    def _fetch_soft(self, url):
+        try:
+            return self._fetch(url)
+        except Exception:
+            return ""
 
     def _format_poster(self, raw_pic):
         if not raw_pic:
@@ -269,12 +357,13 @@ class Spider(BaseSpider):
         p = str(raw_pic).strip().strip("'\"").replace("&amp;", "&")
         if p.startswith("//"):
             p = "https:" + p
-        elif p.startswith("http://") or p.startswith("https://"):
-            pass
+        if p.startswith("http://") or p.startswith("https://"):
+            if "/upload" in p:
+                self.pic_cdn = p.split("/upload")[0]
         elif p.startswith("/upload") or p.startswith("upload"):
             if not p.startswith("/"):
                 p = "/" + p
-            p = DEFAULT_PIC_CDN + p
+            p = (self.pic_cdn or DEFAULT_PIC_CDN) + p
         elif p.startswith("/"):
             p = self.host + p
         if self.img_worker:
@@ -316,7 +405,7 @@ class Spider(BaseSpider):
         if not blocks:
             blocks = [m.group(0) for m in ANCHOR_BLOCK_RE.finditer(clean)]
         for inner in blocks:
-            if any(mark in inner for mark in BLOCK_SKIP):
+            if any(mark in inner for mark in ("xqbj-recommand", "swiper-slide", "post-card-ads", "ad-card")):
                 continue
             m_id = CARD_ID_RE.search(inner) or ARCHIVES_ID_RE.search(inner)
             if not m_id:
@@ -332,7 +421,7 @@ class Spider(BaseSpider):
                 name = clean_title(raw_txt[:60]) if raw_txt else ("热点爆料 " + aid)
             if not name:
                 continue
-            if any(word in name for word in AD_KEYWORDS):
+            if any(word in name for word in ("重金求稿", "变现", "高价收购", "商务合作", "吃瓜导航", "我要投稿", "关于我们", "求瓜")):
                 continue
             seen.add(aid)
             post_date = ""
@@ -361,7 +450,7 @@ class Spider(BaseSpider):
                     "vod_id": vod_id,
                     "vod_name": name,
                     "vod_pic": pic,
-                    ('v'+'od_remarks'): remarks,
+                    "vod_remarks": remarks,
                     "style": {
                         "type": "rect",
                         "ratio": PIC_RATIO,
@@ -369,7 +458,6 @@ class Spider(BaseSpider):
                 },
             })
         return items
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
 
     def _extract_video_urls(self, html_content):
         html_content = html_content or ""
@@ -425,22 +513,32 @@ class Spider(BaseSpider):
         for cid, cname in CATEGORIES:
             classes.append({
                 "type_id": cid,
-                ("type_nam"+"e"): cname,
+                "type_name": cname,
             })
         return {"class": classes}
 
     def homeVideoContent(self):
         html = self._fetch(self.host + "/")
+        if not html:
+            raise RuntimeError("站点请求失败（HTTP 404）")
         items = self._parse_card_list(html, False)[:12]
         return {"list": [it["vod"] for it in items]}
 
     def _page_form(self, items, page):
+        if not items:
+            return {
+                "list": [],
+                "page": page,
+                "pagecount": 1,
+                "limit": PAGE_SIZE,
+                "total": 0,
+            }
         return {
             "list": items,
             "page": page,
-            ('pagecou'+'nt'): (page + 1) if items else page,
+            "pagecount": page + 1,
             "limit": PAGE_SIZE,
-            "total": 0,
+            "total": len(items),
         }
 
     def categoryContent(self, tid, pg, filter, extend):
@@ -449,12 +547,12 @@ class Spider(BaseSpider):
             page = 1
         cid = str(tid or "").strip("/")
         if not cid:
-            cid = ('fee'+'d_stream')
-        is_feed = cid == ("feed_st"+"ream")
-        if is_feed or cid in (("r"+"oot_home"), "index", "home"):
+            cid = "feed_stream"
+        is_feed = cid == "feed_stream"
+        if is_feed or cid in ("root_home", "index", "home"):
             url = (self.host + "/page/" + str(page) + "/") if page > 1 else (self.host + "/")
         else:
-            url = (self.host + ("/categ"+"ory/") + cid + "/" + str(page) + "/") if page > 1 else (self.host + ("/categor"+"y/") + cid + "/")
+            url = (self.host + "/category/" + cid + "/" + str(page) + "/") if page > 1 else (self.host + "/category/" + cid + "/")
         html = self._fetch(url)
         items = self._parse_card_list(html, is_feed)
         if is_feed and items:
@@ -476,19 +574,18 @@ class Spider(BaseSpider):
 
     def _brand_block(self):
         lines = [
-            "🦋 蝴蝶影视官方交流群：@tvshare23",
-            "当前主站：" + self.host,
+            "🦋 蝴蝶影视交流群: @tvshare23",
+            "当前主站: " + self.host,
             "━" * 28,
-            "━" * 7,
         ]
         return "\n".join(lines)
 
     def _detail_categories(self, html):
         names = []
-        idx = (html or "").find(("Breadcr"+"umbList"))
+        idx = (html or "").find("BreadcrumbList")
         if idx < 0:
             return names
-        seg = html[idx:idx + 0x7d0]
+        seg = html[idx:idx + 2000]
         seen = set()
         for m in CATEGORY_LINK_RE.finditer(seg):
             cid = m.group(1)
@@ -533,7 +630,6 @@ class Spider(BaseSpider):
         ref_title = ""
         if is_feed:
             aid = parts[1] if len(parts) > 1 else ""
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
             if len(parts) > 2:
                 ref_title = unquote(parts[2])
         elif len(parts) > 1:
@@ -544,12 +640,10 @@ class Spider(BaseSpider):
         aid = aid.strip("/")
         if not aid:
             return None, "未找到该影片"
-        target_url = self.host + ('/archiv'+'es/') + aid + "/"
+        target_url = self.host + "/archives/" + aid + "/"
         html, code, err = self._fetch_result(target_url)
-        if not err and code == 404:
-            html, code, err = self._fetch_result(target_url)
         if err:
-            return None, "网络请求失败，请稍后重试"
+            return None, err
         if code == 404:
             return None, "未找到该影片"
         if not 200 <= code < 400:
@@ -585,17 +679,17 @@ class Spider(BaseSpider):
     def _feed_detail(self, raw, aid, title, desc, poster, cat_names):
         episodes = []
         first_name = ("01 · " + title).replace("$", "_").replace("#", "_")
-        episodes.append(first_name + "$" + json.dumps({"aid": aid, ("feedF"+"etch"): 1}, ensure_ascii=False))
+        episodes.append(first_name + "$" + json.dumps({"aid": aid, "feedFetch": 1}, ensure_ascii=False))
         pool = FEED_POOL[:]
         random.shuffle(pool)
         urls = []
         for sec in pool[:3]:
             r_page = random.randint(1, 3)
-            if sec == ('root_h'+'ome'):
+            if sec == "root_home":
                 urls.append((self.host + "/page/" + str(r_page) + "/") if r_page > 1 else (self.host + "/"))
             else:
-                urls.append((self.host + ("/categor"+"y/") + sec + "/" + str(r_page) + "/") if r_page > 1 else (self.host + ("/"+"category/") + sec + "/"))
-        pages = self.net.map(urls, lambda u, i: self._fetch(u), 4)
+                urls.append((self.host + "/category/" + sec + "/" + str(r_page) + "/") if r_page > 1 else (self.host + "/category/" + sec + "/"))
+        pages = self.net.map(urls, lambda u, i: self._fetch_soft(u), 4)
         targets = []
         seen = {aid}
         for sample_html in pages:
@@ -615,21 +709,21 @@ class Spider(BaseSpider):
             seq = len(episodes) + 1
             seq_str = ("0" + str(seq)) if seq < 10 else str(seq)
             name = (seq_str + " · " + t["title"]).replace("$", "_").replace("#", "_")
-            episodes.append(name + "$" + json.dumps({"aid": t["aid"], ('f'+'eedFetch'): 1}, ensure_ascii=False))
+            episodes.append(name + "$" + json.dumps({"aid": t["aid"], "feedFetch": 1}, ensure_ascii=False))
         related_titles = [t["title"] for t in targets]
         vod = {
             "vod_id": raw,
             "vod_name": "🔥 沉浸连刷·" + title,
             "vod_pic": poster,
             "vod_bg": poster,
-            ("v"+"od_background"): poster,
-            ("vo"+"d_banner"): poster,
-            ('vod_a'+'ctor'): BRAND_ACTOR,
-            ('vod_'+'director'): BRAND_DIRECTOR,
-            ("vod_re"+"marks"): "蝴蝶影视 | 连刷流 " + str(len(episodes)) + " 条",
-            ("v"+"od_content"): self._summary(desc, title, aid, cat_names, related_titles),
-            ("vod_"+"play_from"): LINE_NAME,
-            ("vod"+"_play_url"): "#".join(episodes),
+            "vod_background": poster,
+            "vod_banner": poster,
+            "vod_actor": BRAND_ACTOR,
+            "vod_director": BRAND_DIRECTOR,
+            "vod_remarks": "蝴蝶影视 | 连刷流 " + str(len(episodes)) + " 条",
+            "vod_content": self._summary(desc, title, aid, cat_names, related_titles),
+            "vod_play_from": LINE_NAME,
+            "vod_play_url": "#".join(episodes),
         }
         return vod
 
@@ -657,7 +751,7 @@ class Spider(BaseSpider):
                 break
         related_titles = [t["label"] for t in sub_tasks]
         if not episodes:
-            sub_pages = self.net.map(sub_tasks, lambda t, i: self._fetch(self.host + ('/arc'+'hives/') + t["id"] + "/"), 4)
+            sub_pages = self.net.map(sub_tasks, lambda t, i: self._fetch_soft(self.host + "/archives/" + t["id"] + "/"), 4)
             for task, sub_html in zip(sub_tasks, sub_pages):
                 if sub_html:
                     episodes.extend(self._episodes_from_html(sub_html, task["label"], task["id"]))
@@ -665,24 +759,23 @@ class Spider(BaseSpider):
                     break
         if not episodes:
             fallback_name = "正片"
-            episodes.append(fallback_name + "$" + json.dumps({"aid": aid, ('feedFetc'+'h'): 1}, ensure_ascii=False))
+            episodes.append(fallback_name + "$" + json.dumps({"aid": aid, "feedFetch": 1}, ensure_ascii=False))
         remarks = ("蝴蝶影视 | 共" + str(len(episodes)) + "个片段") if len(episodes) > 1 else "蝴蝶影视 | 正片实录"
         vod = {
             "vod_id": raw,
             "vod_name": title,
             "vod_pic": poster,
             "vod_bg": poster,
-            ("vod_back"+"ground"): poster,
-            ("vo"+"d_banner"): poster,
-            ('vod_act'+'or'): BRAND_ACTOR,
-            ("vod_d"+"irector"): BRAND_DIRECTOR,
-            ('vod_re'+'marks'): remarks,
-            ("vod_cont"+"ent"): self._summary(desc, title, aid, cat_names, related_titles),
-            ("v"+"od_play_from"): LINE_NAME,
-            ('v'+'od_play_url'): "#".join(episodes),
+            "vod_background": poster,
+            "vod_banner": poster,
+            "vod_actor": BRAND_ACTOR,
+            "vod_director": BRAND_DIRECTOR,
+            "vod_remarks": remarks,
+            "vod_content": self._summary(desc, title, aid, cat_names, related_titles),
+            "vod_play_from": LINE_NAME,
+            "vod_play_url": "#".join(episodes),
         }
         return vod
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
 
     def _direct_result(self, url, headers):
         result = {
@@ -692,7 +785,8 @@ class Spider(BaseSpider):
         }
         low = url.lower()
         if not any(suf in low for suf in MEDIA_SUFFIXES):
-            result["format"] = "hls"
+            joiner = "&" if "?" in url else "?"
+            result["url"] = url + joiner + "format=.m3u8"
         return result
 
     def _honest_failure(self, msg):
@@ -704,7 +798,7 @@ class Spider(BaseSpider):
 
     def playerContent(self, flag, pid, vipFlags):
         headers = {
-            ("U"+"ser-Agent"): UA,
+            "User-Agent": UA,
             "Referer": self.host + "/",
             "Origin": self.host,
         }
@@ -717,22 +811,24 @@ class Spider(BaseSpider):
             data = None
         if data is not None and data.get("playUrl"):
             return self._direct_result(str(data["playUrl"]), headers)
-        if data is not None and data.get(("fe"+"edFetch")):
+        if data is not None and data.get("feedFetch"):
             aid = str(data.get("aid") or "")
             if not aid:
                 return self._honest_failure("缺少播放标识")
-            page_html, code, err = self._fetch_result(self.host + ('/arch'+'ives/') + aid + "/")
+            page_html, code, err = self._fetch_result(self.host + "/archives/" + aid + "/")
             if err:
-                return self._honest_failure("网络请求失败，请稍后重试")
+                return self._honest_failure(err)
             if code == 404:
                 return self._honest_failure("未找到该影片")
+            if not 200 <= code < 400:
+                return self._honest_failure("详情请求失败（HTTP " + str(code) + "）")
             urls = self._extract_video_urls(page_html)
             if urls:
                 return self._direct_result(urls[0], headers)
             for m_sub in SUBLINK_SIMPLE_RE.finditer(page_html):
                 next_aid = m_sub.group(1)
                 if next_aid != aid and next_aid != "139553":
-                    sub_html = self._fetch(self.host + ('/arc'+'hives/') + next_aid + "/")
+                    sub_html = self._fetch_soft(self.host + "/archives/" + next_aid + "/")
                     sub_urls = self._extract_video_urls(sub_html)
                     if sub_urls:
                         return self._direct_result(sub_urls[0], headers)
@@ -740,6 +836,3 @@ class Spider(BaseSpider):
         if isinstance(pid, str) and pid.startswith("http"):
             return self._direct_result(pid, headers)
         return self._honest_failure("缺少播放标识")
-
-# --- System Signature ---
-#‍​​‌‌‌​​‌​​‌‌​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​‌​​​​‌‌​‌​​‍
