@@ -118,16 +118,7 @@
       "searchable": 1,
       "type": 3
     },
- {
-      "key": "py_porn",
-      "name": "肉视频[py]",
-      "type": 3,
-      "api": "./18/肉视频.py",
-      "ext": ""
-    },
-
-
-
+ 
  {
       "key": "有料.py",
       "name": "有料",
@@ -616,15 +607,7 @@
    "quickSearch": 1,
    "filterable": 1
   },
- {
-   "key": "youliao",
-   "name": "有料",
-   "type": 3,
-   "api": "./py/youliao.py",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
+
   {
       "key": "jp98",
       "name": "[成人]jp98",
@@ -707,15 +690,7 @@
    "quickSearch": 1,
    "filterable": 1
   },
-  {
-   "api": "./py/upload-4313b8fb_modified.py",
-   "filterable": 1,
-   "key": "hanxiucao2",
-   "name": "含羞草2",
-   "quickSearch": 1,
-   "searchable": 1,
-   "type": 3
-  },
+ 
  {
    "key": "avgc9",
    "name": "AVGC9",
