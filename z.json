@@ -303,6 +303,17 @@
             "ext": "",
             "category": "福利"
         },
+    {
+            "key": "Jable18",
+            "name": "🦋[AV]Jable｜🔞",
+            "type": 3,
+            "api": "https://lytvs.top/py/Jable18.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "ext": "",
+            "category": "福利"
+        },
   {
             "key": "lissavcn18",
             "name": "🦋LissAV国产区",
@@ -645,15 +656,7 @@
       "filterable": 1
     },
   
-{
-   "key": "jabletv",
-   "name": "JableTV",
-   "type": 3,
-   "api": "./py/jabletv.py",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
+
  {
    "api": "./py/UU_modified.py",
    "filterable": 1,
