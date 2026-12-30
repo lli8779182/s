@@ -1,10 +1,23 @@
 import sys
 import json
-import urllib3
-import requests
+import ssl
+from urllib.parse import urlencode
 
-# 禁用SSL警告，防止部分安卓TV环境证书报错导致请求失败
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+try:
+    import urllib3
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+except Exception:
+    urllib3 = None
+
+try:
+    import requests
+except Exception:
+    requests = None
+
+try:
+    from urllib.request import Request, urlopen
+except Exception:
+    Request = urlopen = None
 
 try:
     from base.spider import Spider as BaseSpider
@@ -14,13 +27,9 @@ except Exception:
 
 
 class Spider(BaseSpider):
-    # 最新可用防盗链域名池（自动轮询可用域名）
     sites = [
-        "https://91rb.ytuv5d.icu",
-        "https://91rb.rsku99.icu",
-        "https://91rb.m8xx63.icu",
-        "https://91rb.5vc5v6.icu",
-        "https://91rb.com"
+        "https://rb.jnyk08.icu",
+        "https://91rb.com",
     ]
     api = "https://api.vuecloudrb.com"
     ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -30,9 +39,21 @@ class Spider(BaseSpider):
 
     def init(self, extend=""):
         self.site = self.sites[0]
-        if extend and extend.startswith("http"):
-            # 支持在配置的 ext 参数中直接传入自定义最新域名
-            self.site = extend.strip().rstrip("/")
+        self.last_error = ""
+        if extend:
+            ext = str(extend).strip()
+            if ext.startswith("http"):
+                self.site = ext.rstrip("/")
+            elif ext.startswith("{"):
+                try:
+                    obj = json.loads(ext)
+                    if isinstance(obj, dict):
+                        if obj.get("site"):
+                            self.site = str(obj["site"]).rstrip("/")
+                        if obj.get("api"):
+                            self.api = str(obj["api"]).rstrip("/")
+                except Exception:
+                    pass
         self.headers = self._make_headers(self.site)
 
     def _make_headers(self, site):
@@ -40,7 +61,7 @@ class Spider(BaseSpider):
             "User-Agent": self.ua,
             "Accept": "application/json, text/plain, */*",
             "Referer": site + "/",
-            "Origin": site
+            "Origin": site,
         }
 
     def isVideoFormat(self, url):
@@ -56,29 +77,51 @@ class Spider(BaseSpider):
         if not hasattr(self, "site") or not hasattr(self, "headers"):
             self.init("")
 
+    def _http_get_json(self, url, params, headers):
+        if requests is not None:
+            r = requests.get(url, headers=headers, params=params, timeout=10, verify=False)
+            if r.status_code != 200:
+                raise RuntimeError("HTTP %s" % r.status_code)
+            return r.json()
+        if urlopen is not None:
+            q = urlencode(params or {})
+            full_url = url + (("?" + q) if q else "")
+            ctx = ssl._create_unverified_context()
+            req = Request(full_url, headers=headers)
+            with urlopen(req, timeout=10, context=ctx) as resp:
+                code = getattr(resp, "status", 200)
+                if code != 200:
+                    raise RuntimeError("HTTP %s" % code)
+                raw = resp.read().decode("utf-8", errors="ignore")
+                return json.loads(raw)
+        raise RuntimeError("无可用HTTP库")
+
     def _get(self, path, params=None):
         self._ok()
-        # 如果当前 Referer 域名被拒，自动尝试备用域名池
-        try_sites = [self.site] + [s for s in self.sites if s != self.site]
-        for s in try_sites:
+        errors = []
+        candidates = [self.site] + [s for s in self.sites if s != self.site]
+        for s in candidates:
             try:
-                headers = self._make_headers(s)
-                r = requests.get(
-                    self.api + path,
-                    headers=headers,
-                    params=params or {},
-                    timeout=10,
-                    verify=False
-                )
-                if r.status_code == 200:
-                    res = r.json()
-                    if res:
-                        self.site = s
-                        self.headers = headers
-                        return res
-            except Exception:
-                continue
+                hdrs = self._make_headers(s)
+                data = self._http_get_json(self.api + path, params or {}, hdrs)
+                if isinstance(data, dict) and data:
+                    self.site = s
+                    self.headers = hdrs
+                    self.last_error = ""
+                    return data
+                errors.append("%s:空响应" % s)
+            except Exception as e:
+                errors.append("%s:%s" % (s, str(e)[:60]))
+        self.last_error = " | ".join(errors) if errors else "未知请求失败"
         return {}
+
+    def _error_vod(self, title_prefix="接口异常"):
+        return [{
+            "vod_id": "err_0",
+            "vod_name": "[%s] %s" % (title_prefix, (self.last_error or "无法连接 API")[:90]),
+            "vod_pic": "",
+            "vod_remarks": "检查网络/域名",
+        }]
 
     def _time(self, s):
         try:
@@ -95,8 +138,8 @@ class Spider(BaseSpider):
         if isinstance(data, dict):
             data = (
                 data.get("data")
-                or data.get("list_new", {}).get("data")
-                or data.get("list_hot", {}).get("data")
+                or (data.get("list_new") or {}).get("data")
+                or (data.get("list_hot") or {}).get("data")
                 or []
             )
         res = []
@@ -110,7 +153,7 @@ class Spider(BaseSpider):
                 "vod_id": vid,
                 "vod_name": i.get("title") or i.get("name") or "",
                 "vod_pic": self._pic(i),
-                "vod_remarks": self._time(i.get("duration", 0))
+                "vod_remarks": self._time(i.get("duration", 0)),
             })
         return res
 
@@ -118,14 +161,11 @@ class Spider(BaseSpider):
         cls = [
             {"type_id": "all", "type_name": "推荐"},
             {"type_id": "new", "type_name": "最新"},
-            {"type_id": "hot", "type_name": "热门"}
+            {"type_id": "hot", "type_name": "热门"},
         ]
         try:
             c = self._get("/videos/classification", {
-                "page": 1,
-                "size": 50,
-                "categories": 0,
-                "sort": "post_date"
+                "page": 1, "size": 50, "categories": 0, "sort": "post_date"
             }).get("content", [])
             if isinstance(c, list):
                 cls += [
@@ -135,66 +175,74 @@ class Spider(BaseSpider):
         except Exception:
             pass
 
-        data = self._get("/videos/index_byall", {
-            "page": 1,
-            "size": 24,
-            "categories": 0,
-            "sort": "post_date"
-        }).get("content", {})
-
-        list_data = data.get("list_new", {}) if isinstance(data, dict) else {}
-        return {"class": cls, "list": self._items(list_data)}
+        raw = self._get("/videos/index_byall", {
+            "page": 1, "size": 24, "categories": 0, "sort": "post_date"
+        })
+        content = raw.get("content", {}) if isinstance(raw, dict) else {}
+        list_data = content.get("list_new", {}) if isinstance(content, dict) else {}
+        items = self._items(list_data)
+        if not items and self.last_error:
+            items = self._error_vod("首页失败")
+        return {"class": cls, "list": items}
 
     def homeVideoContent(self):
-        data = self._get("/videos/index_byall", {
-            "page": 1,
-            "size": 24,
-            "categories": 0,
-            "sort": "post_date"
-        }).get("content", {})
-        list_data = data.get("list_new", {}) if isinstance(data, dict) else {}
-        return {"list": self._items(list_data)}
+        raw = self._get("/videos/index_byall", {
+            "page": 1, "size": 24, "categories": 0, "sort": "post_date"
+        })
+        content = raw.get("content", {}) if isinstance(raw, dict) else {}
+        list_data = content.get("list_new", {}) if isinstance(content, dict) else {}
+        items = self._items(list_data)
+        if not items and self.last_error:
+            items = self._error_vod("推荐失败")
+        return {"list": items}
 
     def categoryContent(self, tid, pg, filter, extend):
         pg = int(pg or 1)
         tid_str = str(tid)
         if tid_str == "all":
-            data = self._get("/videos/index", {"page": pg, "size": 24}).get("content", {})
+            content = self._get("/videos/index", {"page": pg, "size": 24}).get("content", {})
+            data = content if isinstance(content, dict) else {}
         elif tid_str == "new":
-            res = self._get("/videos/index_byall", {"page": pg, "size": 24, "categories": 0, "sort": "post_date"}).get("content", {})
-            data = res.get("list_new", {}) if isinstance(res, dict) else {}
+            content = self._get("/videos/index_byall", {"page": pg, "size": 24, "categories": 0, "sort": "post_date"}).get("content", {})
+            data = (content or {}).get("list_new", {}) if isinstance(content, dict) else {}
         elif tid_str == "hot":
-            res = self._get("/videos/index_byall", {"page": pg, "size": 24, "categories": 0, "sort": "video_viewed"}).get("content", {})
-            data = res.get("list_hot", {}) if isinstance(res, dict) else {}
+            content = self._get("/videos/index_byall", {"page": pg, "size": 24, "categories": 0, "sort": "video_viewed"}).get("content", {})
+            data = (content or {}).get("list_hot", {}) if isinstance(content, dict) else {}
         elif tid_str.startswith("tag_"):
-            data = self._get("/videos/list_bytags", {"page": pg, "size": 24, "categories": 0, "sort": "post_date", "tags": tid_str[4:]}).get("content", {})
+            content = self._get("/videos/list_bytags", {"page": pg, "size": 24, "categories": 0, "sort": "post_date", "tags": tid_str[4:]}).get("content", {})
+            data = content if isinstance(content, dict) else {}
         else:
-            data = self._get("/videos/index", {"page": pg, "size": 24, "categories": tid_str, "sort": "post_date"}).get("content", {})
+            content = self._get("/videos/index", {"page": pg, "size": 24, "categories": tid_str, "sort": "post_date"}).get("content", {})
+            data = content if isinstance(content, dict) else {}
 
-        if not isinstance(data, dict):
-            data = {}
+        items = self._items(data)
+        if not items and self.last_error:
+            items = self._error_vod("分类失败")
         return {
-            "list": self._items(data),
+            "list": items,
             "page": pg,
-            "pagecount": data.get("last_page", pg),
+            "pagecount": data.get("last_page", pg) if isinstance(data, dict) else pg,
             "limit": 24,
-            "total": data.get("total", 0)
+            "total": data.get("total", 0) if isinstance(data, dict) else 0,
         }
 
     def detailContent(self, ids):
         vid = str(ids[0])
-        c = self._get("/videos/detail", {"id": vid}).get("content", {})
-        if not isinstance(c, dict):
-            c = {}
-
+        if vid.startswith("err_"):
+            return {"list": [{
+                "vod_id": vid,
+                "vod_name": "诊断详情",
+                "vod_content": self.last_error or "接口请求失败",
+                "vod_play_from": "提示",
+                "vod_play_url": "说明$https://example.com/invalid.m3u8",
+            }]}
+        content = self._get("/videos/detail", {"id": vid}).get("content", {})
+        c = content if isinstance(content, dict) else {}
         name = c.get("title") or vid
         pic = self._pic(c)
         tags = ",".join([i.get("tag", "") for i in c.get("tags", []) if isinstance(i, dict)])
         cats = ",".join([i.get("title", "") for i in c.get("categories", []) if isinstance(i, dict)])
-
-        # 优先提取详情接口返回的真实播放链接，如果没有再传递 vid 交给 playerContent 拼接
         real_url = c.get("video_url") or c.get("m3u8_url") or c.get("play_url") or c.get("url") or vid
-
         return {"list": [{
             "vod_id": vid,
             "vod_name": name,
@@ -207,20 +255,19 @@ class Spider(BaseSpider):
             "vod_director": "",
             "vod_content": name,
             "vod_play_from": "直连",
-            "vod_play_url": name + "$" + str(real_url)
+            "vod_play_url": name + "$" + str(real_url),
         }]}
 
     def searchContent(self, key, quick, pg="1"):
         pg = int(pg or 1)
-        data = self._get("/videos/search", {"keyword": key, "page": pg, "limit": 20}).get("content", {})
-        if not isinstance(data, dict):
-            data = {}
+        content = self._get("/videos/search", {"keyword": key, "page": pg, "limit": 20}).get("content", {})
+        data = content if isinstance(content, dict) else {}
         return {
             "list": self._items(data),
             "page": pg,
-            "pagecount": data.get("last_page", 1),
+            "pagecount": data.get("last_page", 1) if isinstance(data, dict) else 1,
             "limit": 20,
-            "total": data.get("total", 0)
+            "total": data.get("total", 0) if isinstance(data, dict) else 0,
         }
 
     def searchContentPage(self, key, quick, pg):
@@ -232,10 +279,8 @@ class Spider(BaseSpider):
         if val.startswith("http"):
             url = val
         else:
-            # 兜底拼接规则
             base = str((int(val) // 1000) * 1000) if val.isdigit() else (val[:-3] + "000" if len(val) > 3 else "0")
             url = "https://delivery.douyinpaly.com/hls/contents/videos/%s/%s/%s.mp4/index.m3u8" % (base, val, val)
-
         return {
             "parse": 0,
             "playUrl": "",
@@ -243,8 +288,8 @@ class Spider(BaseSpider):
             "header": {
                 "User-Agent": self.ua,
                 "Referer": self.site + "/",
-                "Origin": self.site
-            }
+                "Origin": self.site,
+            },
         }
 
     def localProxy(self, param):
